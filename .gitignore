@@ -1,0 +1,6 @@
+game/.godot/
+build/
+checks/*.log
+checks/*.png
+
+checks/capture/
