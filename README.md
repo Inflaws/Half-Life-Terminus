@@ -10,12 +10,11 @@ This top-down 2D game picks up after the ending of the original *Half-Life 2* an
 
 ## Screenshots
 
-| | |
-| --- | --- |
-| ![Tram ride](./ride.png) | 
-| ![Stasis](./stasis.png)  |
-| ![Last Glass](./last_glass.png) |
 
----
+ ![Tram ride](./ride.png)  
+ ![Stasis](./stasis.png)  
+ ![Last Glass](./last_glass.png) 
+
+
 
 *This is a fan project, not an official Half-Life sequel. It is not affiliated with or endorsed by Valve.*
