@@ -10,10 +10,10 @@ This top-down 2D game picks up after the ending of the original *Half-Life 2* an
 
 ## Screenshots
 
+<img src="ride.png" width="400" alt="Screenshot"/> 
+<img src="stasis.png" width="400" alt="Screenshot"/> 
+<img src="last_glass.png" width="400" alt="Screenshot"/> 
 
-ride.png  
-stasis.png  
-last_glass.png 
 
 
 
