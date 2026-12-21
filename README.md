@@ -6,7 +6,7 @@ A night tram carries Gordon Freeman into a city that's already learned to live w
 
 This 2D game picks up after the ending of the original *Half-Life 2* and follows its own timeline, separate from the Episodes and *Half-Life: Alyx*. Built in Godot, it draws on the mood of early *Half-Life 2* concepts: a city after dark, long stretches of quiet, and a story told through the places you explore.
 
-[Watch the teaser](https://youtu.be/PZWWz4go4Ns)
+[Watch the trailer](https://youtu.be/SgI1dlRFrdU)
 
 ## Screenshots
 
