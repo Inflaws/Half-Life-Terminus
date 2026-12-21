@@ -1,4 +1,4 @@
-
+<img src="terminus.png"/> 
 
 **An unofficial Half-Life fan game by Inflaws.**
 
