@@ -12,8 +12,9 @@ This top-down 2D game picks up after the ending of the original *Half-Life 2* an
 
 | | |
 | --- | --- |
-| ![Tram ride](./ride.png) | ![Passenger](./passenger.png) |
-| ![Stasis](./stasis.png) | ![Last Glass](./last_glass.png) |
+| ![Tram ride](./ride.png) | 
+| ![Stasis](./stasis.png)  |
+| ![Last Glass](./last_glass.png) |
 
 ---
 
