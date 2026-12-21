@@ -11,9 +11,9 @@ This top-down 2D game picks up after the ending of the original *Half-Life 2* an
 ## Screenshots
 
 
-(./ride.png)  
-(./stasis.png)  
-(./last_glass.png) 
+ride.png  
+stasis.png  
+last_glass.png 
 
 
 
