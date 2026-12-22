@@ -393,24 +393,6 @@ func pump_view():
 			insect(u,v-jump,1 if pos.x>q.x else -1,t*13+bug.seed,true,warning)
 		for s in sparks: b(s[0].x-cam,s[0].y,2,2,GOLD)
 
-func draw_crowbar(hand:Vector2,angle:float,flip:int):
-	var axis=Vector2.from_angle(angle)
-	var normal=-axis.orthogonal()*flip
-	# Forged claw, painted hexagonal shaft and flattened pry end.
-	var points=PackedVector2Array()
-	for p in [Vector2(-11,2),Vector2(-7,0),Vector2(18,0),Vector2(23,0),Vector2(26,2),Vector2(26,5),Vector2(24,7),Vector2(20,8)]:
-		points.append((hand+axis*p.x+normal*p.y).round()+Vector2(0.5,0.5))
-	draw_polyline(points,c(0x0b121e),5)
-	draw_polyline(points,c(0x8794a2),3)
-	draw_polyline(points,c(0xdde1d6),1)
-	draw_line(points[1],points[2],c(0x9d241f),3)
-	draw_line(points[1]-normal,points[2]-normal,c(0xff7549),1)
-	draw_line(points[1],points[2],c(0xe54324),1)
-	draw_line(points[6],points[7],c(0xe3e9db),2)
-	b(hand.x-3,hand.y-2,7,6,INK)
-	b(hand.x-2,hand.y-1,5,3,0x59606a)
-	b(hand.x-2,hand.y-1,4,1,0xa7ab98)
-
 func after_player():
 	if area=="pumps":
 		var depth=drain_level()
@@ -435,7 +417,7 @@ func after_player():
 				hand=hand.lerp(Vector2(u,v)+reach*12,blend)
 				if p>0.08 and p<0.98:
 					draw_arc(Vector2(u,v),39,arc-face*0.75,arc,9,c(PAPER,0.38),1)
-			draw_crowbar(hand.round(),angle,face)
+			bar_pose(Vector2(u,v+15),walking,face,hand,angle)
 			if immunity>0:
 				glow(u,v,67,61,ALERT,0.4+sin(t*20)*0.25)
 				if immunity>1 and immunity<1.36: b(0,0,384,216,ALERT,0.1)

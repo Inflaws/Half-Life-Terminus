@@ -1,6 +1,34 @@
 extends "res://last_service.gd"
 
 var menu_logo: ImageTexture
+var arena
+
+func menu_items():
+	var items=["Continue","New game"] if has_save else ["New game"]
+	if arena_unlocked: items.append("Arena mode")
+	items.append("Quit")
+	return items
+
+func enter_arena():
+	if !arena_unlocked or arena!=null: return
+	mode="arena"
+	arena=preload("res://arena.gd").new()
+	arena.records=arena_records.duplicate()
+	arena.sound.connect(play)
+	arena.result.connect(record_arena)
+	arena.leave.connect(leave_arena)
+	add_child(arena)
+	play("gate",-18,1.1)
+
+func leave_arena():
+	arena.finish_run()
+	arena.hide()
+	arena.queue_free()
+	arena=null
+	mode="menu"
+	menu_idx=menu_items().find("Arena mode")
+	cam=0
+	queue_redraw()
 
 func _ready():
 	make_ink()
@@ -10,6 +38,7 @@ func _ready():
 	test_mode="--verify" in OS.get_cmdline_user_args()
 	if test_mode:
 		save_file="user://automated-test.json"
+		arena_profile="user://automated-arena.cfg"
 	else:
 		# Copy an earlier build's checkpoint once, keeping the original intact.
 		var old_dir=OS.get_data_dir().path_join("Half-Life 3")
@@ -18,6 +47,7 @@ func _ready():
 			DirAccess.copy_absolute(previous,ProjectSettings.globalize_path(save_file))
 			if FileAccess.file_exists(old_dir.path_join("mute")):
 				FileAccess.open("user://mute",FileAccess.WRITE).close()
+		load_arena_profile()
 		setup_audio()
 		has_save=FileAccess.file_exists(save_file) or FileAccess.file_exists(legacy_save)
 		if has_save and !FileAccess.file_exists(save_file): menu_idx=1
@@ -29,11 +59,14 @@ func _ready():
 func _notification(what):
 	if what==NOTIFICATION_WM_CLOSE_REQUEST:
 		quit_game()
+	elif what==NOTIFICATION_APPLICATION_FOCUS_OUT and mode=="arena" and !test_mode:
+		arena.pause_run()
 	elif what==NOTIFICATION_APPLICATION_FOCUS_OUT and mode=="play" and !test_mode:
 		mode="pause"
 		checkpoint()
 
 func quit_game():
+	if mode=="arena": arena.finish_run()
 	if mode in ["play","notes","pause"]: checkpoint()
 	set_process(false)
 	for child in get_children():
@@ -42,6 +75,8 @@ func quit_game():
 	get_tree().quit()
 
 func _input(event):
+	if mode=="arena" and event is InputEventMouse:
+		arena.pointer_input(event)
 	if event is InputEventKey and event.pressed and !event.echo:
 		keypress(event.physical_keycode)
 
@@ -61,15 +96,18 @@ func keypress(key):
 		return
 	match mode:
 		"menu":
-			var count=3 if has_save else 2
+			var items=menu_items()
+			var count=items.size()
 			if key in [KEY_W,KEY_UP,KEY_DOWN,KEY_S]:
 				menu_idx=posmod(menu_idx+(1 if key in [KEY_S,KEY_DOWN] else -1),count)
 				play("switch")
 			if accept:
-				if menu_idx==count-1: quit_game()
+				if items[menu_idx]=="Arena mode": enter_arena()
+				elif menu_idx==count-1: quit_game()
 				elif has_save and menu_idx==0: resume_save()
 				elif has_save and FileAccess.file_exists(save_file): mode="confirm"
 				else: begin()
+		"arena": arena.on_key(key)
 		"confirm":
 			if key==KEY_ESCAPE: mode="menu"
 			if accept: begin()
@@ -108,6 +146,11 @@ func keypress(key):
 
 func _process(delta):
 	if test_mode: return
+	if mode=="arena":
+		arena.update_input(minf(delta,0.1))
+		mix_beds(delta)
+		queue_redraw()
+		return
 	if !mode in ["pause","notes","retry"]:
 		t+=delta
 		if mode=="end":
@@ -129,7 +172,7 @@ func title():
 	glow(198,46,99,66,0x050e1d,0.84)
 	draw_texture(menu_logo,Vector2(10,22),c(0x040a14,0.8))
 	draw_texture(menu_logo,Vector2(10,21))
-	var items=["Continue","New game","Quit"] if has_save else ["New game","Quit"]
+	var items=menu_items()
 	for i in items.size():
 		var y=83+i*16
 		if menu_idx==i:
@@ -269,6 +312,7 @@ func notes():
 	txt(22,188,"SHIFT  SPRINT   ESC  PAUSE",GOLD)
 
 func _draw():
+	if mode=="arena": return
 	if mode in ["menu","confirm"]:
 		title()
 		return
@@ -306,7 +350,8 @@ func _draw():
 	if area=="tram" and tram_age<2.1:
 		materialize(pos.x-cam,pos.y,face,walking,back_facing,tram_age)
 	else:
-		actor(pos.x-cam,pos.y,0,face,walking,back_facing)
+		if danger(): player_sprite(round(pos.x)-cam,round(pos.y),face,walking,back_facing,1,true)
+		else: actor(pos.x-cam,pos.y,0,face,walking,back_facing)
 	if late_game(): after_player()
 	if area=="street" and handoff>=0: give_key()
 	if area=="flat" and diagram_time>0: apartment_signal()

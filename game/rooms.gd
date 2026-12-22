@@ -286,7 +286,7 @@ func below():
 
 
 # The adventurer's boots, hands and torso have independent walk phases.
-func player_sprite(x,y,f,stride,back,phase=1.0):
+func player_sprite(x,y,f,stride,back,phase=1.0,armed=false):
 	var h=y-17-round(absf(stride))
 	var top=y-36*phase
 	glow(x,y-1,39,10,DARK,0.85)
@@ -310,9 +310,10 @@ func player_sprite(x,y,f,stride,back,phase=1.0):
 		for s in [-1,1]:
 			var u=x+s*8
 			var v=h+round(s*stride*2.5)
-			b(u-2,v-5,6,12,DARK)
+			b(u-2,v-5,6,6 if armed else 12,DARK)
 			b(u-2,v-5,5,5,0xbf4b1f)
 			b(u-2,v-5,5,2,0xff9834)
+			if armed: continue
 			b(u-2,v+1,5,3,0x697880)
 			b(u-1,v+2,4,1,0xdac6a0)
 			b(u-1,v+5,4,3,0x111724)
@@ -405,3 +406,49 @@ func sentinel(x,y,f,gesture):
 	l(tank,h-9,x+2*f,h-7,0x99795c)
 	glow(x+f*3,h-13,24,14,0xff3623,0.55)
 
+func draw_crowbar(hand:Vector2,angle:float,flip:int):
+	var axis=Vector2.from_angle(angle)
+	var normal=-axis.orthogonal()*flip
+	# Forged claw, painted hexagonal shaft and flattened pry end.
+	var points=PackedVector2Array()
+	for p in [Vector2(-11,2),Vector2(-7,0),Vector2(18,0),Vector2(23,0),Vector2(26,2),Vector2(26,5),Vector2(24,7),Vector2(20,8)]:
+		points.append((hand+axis*p.x+normal*p.y).round()+Vector2(0.5,0.5))
+	draw_polyline(points,c(0x0b121e),5)
+	draw_polyline(points,c(0x8794a2),3)
+	draw_polyline(points,c(0xdde1d6),1)
+	draw_line(points[1],points[2],c(0x9d241f),3)
+	draw_line(points[1]-normal,points[2]-normal,c(0xff7549),1)
+	draw_line(points[1],points[2],c(0xe54324),1)
+	draw_line(points[6],points[7],c(0xe3e9db),2)
+
+func limb(a,bp,width,col):
+	draw_line(a.round(),bp.round(),c(col),width)
+	draw_circle(bp.round(),width*0.48,c(col))
+
+func weapon_arm(base,stride,side,hand,bend=4.0):
+	var shoulder=base+Vector2(side*7,-20-round(absf(stride)))
+	var elbow=shoulder.lerp(hand,0.48)+Vector2(side*1.5,bend)
+	limb(shoulder,elbow,7,INK)
+	limb(shoulder,elbow,5,0xcd521c)
+	limb(shoulder-Vector2(1,1),elbow-Vector2(1,1),2,0xffa43f)
+	limb(elbow,hand,6,0x101925)
+	limb(elbow,hand,4,0x556675)
+
+func glove(p):
+	b(p.x-3,p.y-2,6,5,0x09101a)
+	b(p.x-2,p.y-1,4,2,0x586368)
+	b(p.x-2,p.y-1,4,1,0xbfb8a1)
+
+func bar_pose(base,stride,facing,h,rot,offset=Vector2.ZERO):
+	var free=base+Vector2(-9*facing,-11+stride*2)
+	weapon_arm(base,stride,-facing,free)
+	glove(free)
+	weapon_arm(base,stride,facing,h)
+	draw_crowbar(h.round(),rot,facing)
+	draw_set_transform(h.round(),rot,Vector2(1,facing))
+	b(-4,-2,8,5,DARK)
+	for j in [-3,-1,1]:
+		b(j,-2,2,4,0x404c59)
+		b(j,-2,1,3,0x99aaa6)
+	b(-3,2,5,1,0xed8337)
+	draw_set_transform(offset)

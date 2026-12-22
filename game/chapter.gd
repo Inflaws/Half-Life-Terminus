@@ -17,6 +17,42 @@ var hit_dir=Vector2.LEFT
 var held_attack=false
 const STASIS_END=24.0
 var final_time=0.0
+# Permanent rewards never share the campaign checkpoint or get reset by New Game.
+var arena_unlocked=false
+var arena_records=[0,0,0] # highest wave reached, best score, most kills
+var arena_profile="user://breakwater.cfg"
+
+func load_arena_profile():
+	var data=ConfigFile.new()
+	if data.load(arena_profile)==OK:
+		arena_unlocked=data.get_value("arena","unlocked",false)
+		arena_records=data.get_value("arena","records",[0,0,0])
+	# Older builds checkpointed at the window without a completion flag.
+	if arena_unlocked or !FileAccess.file_exists(save_file): return
+	var old=JSON.parse_string(FileAccess.get_file_as_string(save_file))
+	if !(old is Dictionary) or old.get("area")!="ride": return
+	var past=old.get("flags",{})
+	var window=Vector2(old.get("x",0),old.get("y",0))-Vector2(347,144)
+	window.y*=0.81
+	if past.get("finished",false) or (past.get("board",false) and !past.has("finished") and window.length()<41):
+		unlock_arena()
+
+func save_arena_profile():
+	var data=ConfigFile.new()
+	data.set_value("arena","unlocked",arena_unlocked)
+	data.set_value("arena","records",arena_records)
+	if data.save(arena_profile)!=OK: push_warning("Unable to save arena records")
+
+func unlock_arena():
+	if arena_unlocked: return
+	arena_unlocked=true
+	save_arena_profile()
+
+func record_arena(wave,score,kills):
+	var updated=[maxi(arena_records[0],wave),maxi(arena_records[1],score),maxi(arena_records[2],kills)]
+	if updated!=arena_records:
+		arena_records=updated
+		save_arena_profile()
 var cue_player: AudioStreamPlayer
 var cue_id=""
 
@@ -325,12 +361,15 @@ func take_action():
 			say("Kate","That's it. I'll pull up beside you.")
 		"board":
 			flags.board=true
+			flags.finished=false
 			to_area("ride",553,165,"slide")
 			play("depart",-15)
 			checkpoint()
 			return
 		"rider": say("Passenger","My daughter's asleep. It's the first\ntime she hasn't needed the light on.")
 		"glass":
+			flags.finished=true
+			unlock_arena()
 			checkpoint()
 			final_time=0.0
 			mode="end"

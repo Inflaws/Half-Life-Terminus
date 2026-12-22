@@ -150,6 +150,8 @@ func mix_beds(delta):
 	var volumes={}
 	if mode=="menu" or mode=="confirm":
 		volumes={"rain":-11,"street":-14}
+	elif mode=="arena":
+		volumes={"rain":-18,"water":-19,"vault":-23,"motor":-28}
 	elif mode=="intro":
 		volumes={"pulse":-18,"field":-25,"wheels":-57+smoothstep(24,33,age)*44}
 	elif area=="tram":
