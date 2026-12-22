@@ -38,7 +38,7 @@ func run():
 	await process_frame
 	g.save_file="user://verify-ride.json"
 	g.arena_profile="user://verify-breakwater.cfg"
-	check(!g.menu_items().has("Arena mode"),"Locked before ending")
+	check(!g.menu_items().has("Headcrab Frenzy"),"Locked before ending")
 	g.enter_arena()
 	check(!g.arena,"No early entry")
 	g.begin()
@@ -58,7 +58,7 @@ func run():
 	g.arena_unlocked=false
 	g.load_arena_profile()
 	check(g.arena_unlocked,"Unlock survives reload")
-	g.menu_idx=g.menu_items().find("Arena mode")
+	g.menu_idx=g.menu_items().find("Headcrab Frenzy")
 	await shot("menu")
 	var saved=FileAccess.get_file_as_string(g.save_file)
 	g.keypress(KEY_ENTER)
@@ -69,13 +69,19 @@ func run():
 	a.rng.seed=12344
 	a.sound.connect(note_clip)
 	await shot("ready")
-	g.keypress(KEY_ENTER)
+	a.advance(0.9,Vector2.ZERO,false,false)
+	check(a.wave==0 and a.mobs.is_empty(),"Countdown")
+	await shot("set")
+	a.advance(0.8,Vector2.ZERO,false,false)
+	check(a.wave==1 and a.state=="fight","Automatic start")
+	await shot("go")
 	a.advance(1.45,Vector2.ZERO,false,false)
+	check(a.music.playing and a.track==0,"Song 16 on first run")
 	await shot("first")
 	g.keypress(KEY_ESCAPE)
 	var frozen=a.t
 	a.advance(0.7,Vector2.RIGHT,true,true)
-	check(a.t==frozen and a.paused,"Pause")
+	check(a.t==frozen and a.paused and a.music.stream_paused,"Pause")
 	await shot("pause")
 	g.keypress(KEY_ESCAPE)
 	var e=InputEventMouseButton.new()
@@ -110,7 +116,12 @@ func run():
 	check(a.state=="dead","Defeat")
 	await shot("dead")
 	g.keypress(KEY_ENTER)
+	check(a.state=="ready","Retry countdown")
+	a.advance(1.7,Vector2.ZERO,false,false)
 	check(a.life==100 and a.wave==1 and a.kills==0,"Retry")
+	check(a.music.playing and a.track==1,"Alternate music on retry")
+	a.music.finished.emit()
+	check(a.track==0 and a.music.playing,"Playlist wraps")
 	var seen={}
 	for i in 2000:
 		if a.state=="dead" or a.wave>=7: break

@@ -1,6 +1,6 @@
 extends "res://arena_rules.gd"
 
-# Side views share the same grip and barrel axis in the loadout and during play.
+# Side views share the same grip and barrel axis in the HUD and during play.
 func draw_gun(id,slide=0,feed=0,loading=0.0):
 	var metal=0x6a808a
 	var high=0xb5c6c3

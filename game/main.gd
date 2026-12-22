@@ -5,7 +5,7 @@ var arena
 
 func menu_items():
 	var items=["Continue","New game"] if has_save else ["New game"]
-	if arena_unlocked: items.append("Arena mode")
+	if arena_unlocked: items.append("Headcrab Frenzy")
 	items.append("Quit")
 	return items
 
@@ -26,7 +26,7 @@ func leave_arena():
 	arena.queue_free()
 	arena=null
 	mode="menu"
-	menu_idx=menu_items().find("Arena mode")
+	menu_idx=menu_items().find("Headcrab Frenzy")
 	cam=0
 	queue_redraw()
 
@@ -102,7 +102,7 @@ func keypress(key):
 				menu_idx=posmod(menu_idx+(1 if key in [KEY_S,KEY_DOWN] else -1),count)
 				play("switch")
 			if accept:
-				if items[menu_idx]=="Arena mode": enter_arena()
+				if items[menu_idx]=="Headcrab Frenzy": enter_arena()
 				elif menu_idx==count-1: quit_game()
 				elif has_save and menu_idx==0: resume_save()
 				elif has_save and FileAccess.file_exists(save_file): mode="confirm"

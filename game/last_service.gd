@@ -196,6 +196,6 @@ func last_window():
 			var rows=cue[2].split("\n")
 			for i in rows.size(): center(192,180+i*11,rows[i],PAPER,1,2)
 	if q>=STASIS_END:
-		center(192,179,"ARENA MODE UNLOCKED",GOLD,1,2)
+		center(192,179,"HEADCRAB FRENZY UNLOCKED",GOLD,1,2)
 		center(192,201,"ENTER   MAIN MENU",0xabb9ba)
 

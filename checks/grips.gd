@@ -1,6 +1,7 @@
 extends SceneTree
 # Contact sheet of actual arena poses in weapon slot order.
 class Sheet extends "res://arena.gd":
+	const GUNS=["Crowbar","Pistol","Shotgun","SMG"]
 	var angles=false
 	var preview=false
 	func _draw():

@@ -254,28 +254,14 @@ func run_hud():
 	elif wave==1 and kills==0:
 		badge(118,20,"SPACE AUTO  /  LMB AIM",PAPER)
 
-func briefing():
-	b(0,0,384,216,INK,0.37)
-	b(19,12,346,192,DARK,0.96)
-	b(19,12,346,2,0x995435)
-	b(19,12,91,2,GOLD)
-	txt(32,23,"BREAKWATER 09",GOLD,2,2)
-	txt(273,27,"ARENA MODE",BLUE,1,2)
-	txt(32,45,"Endless waves  /  Heavy every fifth wave",PAPER)
-	for i in 4:
-		var x=32+i*81
-		var chosen=i==gun
-		b(x,61,77,52,0x493729 if chosen else 0x172835)
-		b(x,61,77,2,GOLD if chosen else 0x405964)
-		txt(x+5,67,str(i+1),GOLD if chosen else BLUE)
-		gun_sample(i,x+[35,23,25,26][i],82,[1.39,1.67,1.48,1.54][i])
-		center(x+38,100,GUNS[i],GOLD if chosen else PAPER)
-	txt(32,123,"WASD   Move     SHIFT   Sprint     R   Reload",BLUE)
-	txt(32,136,"SPACE   Auto aim     LEFT CLICK   Aim and fire",PAPER)
-	txt(32,149,"1-4   Equip     Q / WHEEL   Cycle     ESC   Pause",BLUE)
-	b(32,163,320,1,0x344653)
-	center(192,168,"BEST  /  WAVE %02d     SCORE %06d     KILLS %03d"%records,PAPER)
-	center(192,187,"ENTER   START     /     ESC   BACK",GOLD,1,2)
+func countdown():
+	var label="GO!"
+	var tint=MINT
+	if state=="ready":
+		label="READY..." if timer>BEAT else "SET..."
+		tint=GOLD
+	center(192,66,label,INK,3,2)
+	center(192,64,label,tint,3,2)
 
 func overlay():
 	b(0,0,384,216,INK,0.68)
@@ -295,11 +281,7 @@ func overlay():
 		if timer<=0: center(192,150,"ENTER  RETRY    /    ESC  MENU",PAPER,1,2)
 
 func _draw():
-	if state=="ready":
-		port_view()
-		dock()
-		briefing()
-		return
 	battlefield()
-	run_hud()
+	if state!="ready": run_hud()
+	if state=="ready" or (state=="fight" and timer>0): countdown()
 	if state=="dead" or paused: overlay()

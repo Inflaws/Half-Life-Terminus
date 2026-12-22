@@ -38,9 +38,10 @@ func start():
 		var dt=1.0/30
 		a.advance(dt,d,i>130,i>85)
 		game.mix_beds(dt)
-		if i%45==0: print(i," ",a.state," wave ",a.wave," HP ",a.life," kills ",a.kills)
+		if i%45==0: print(i," ",a.music.get_playback_position()," ",a.music.volume_db," ",a.state," wave ",a.wave," HP ",a.life," kills ",a.kills)
 		if a.state=="dead" and a.timer<=0: break
 		await process_frame
+	a.music.stop()
 	game.test_mode=true
 	for child in game.get_children():
 		if child is AudioStreamPlayer: child.stop()

@@ -7,7 +7,7 @@ signal result(wave, score, kills)
 enum { BAR, PISTOL, SHOTGUN, SMG }
 enum { COMMON, RUNNER, VENOM, BRUTE }
 enum { ARRIVE, STALK, COIL, FLY, REST }
-const GUNS=["Crowbar","Pistol","Shotgun","SMG"]
+const BEAT=0.8
 const CAP=[0,12,6,30]
 const DELAY=[0.39,0.245,0.79,0.092]
 const LOAD=[0.0,1.02,0.46,1.5]
@@ -69,9 +69,26 @@ var rng=RandomNumberGenerator.new()
 var opening_best=0
 var shake=0.0
 
+const MUSIC=[preload("res://audio/HL2_song16.mp3"),preload("res://audio/HL2_song20_submix4.mp3")]
+const TRACK_GAIN=[-7.0,-5.0]
+var music=AudioStreamPlayer.new()
+var track=-1
+
+func next_track(opening=false):
+	if state not in ["fight","break"]: return
+	track=(track+1)%MUSIC.size()
+	music.stream=MUSIC[track]
+	var on_go=opening and track==0
+	music.volume_db=TRACK_GAIN[track] if on_go else -30.0
+	music.play()
+	music.stream_paused=paused
+
 func _ready():
+	add_child(music)
+	music.finished.connect(next_track)
 	make_ink()
 	rng.randomize()
+	start_run()
 
 func fx(clip,db=-10.0,pitch=1.0):
 	sound.emit(clip,db,pitch)
@@ -79,6 +96,7 @@ func fx(clip,db=-10.0,pitch=1.0):
 func pause_run():
 	if state in ["ready","dead"]: return
 	paused=true
+	music.stream_paused=true
 	buffered=0
 	queue_redraw()
 
@@ -120,11 +138,15 @@ func start_run():
 	drops.clear()
 	pools.clear()
 	paused=false
-	begin_wave()
+	state="ready"
+	timer=2*BEAT
+	todo.clear()
 
 func begin_wave():
 	wave+=1
+	timer=0.0
 	state="fight"
+	if wave==1: next_track(true)
 	todo.clear()
 	var count=mini(5+wave*2,36)
 	for i in count:
@@ -155,6 +177,7 @@ func on_key(key):
 		if key==KEY_Q: leave.emit()
 		elif key in [KEY_ESCAPE,KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]:
 			paused=false
+			music.stream_paused=false
 			fx("switch")
 		return
 	if key==KEY_ESCAPE:
@@ -162,7 +185,7 @@ func on_key(key):
 		else: pause_run()
 		return
 	if key in [KEY_ENTER,KEY_KP_ENTER]:
-		if state=="ready" or (state=="dead" and timer<=0): start_run()
+		if state=="dead" and timer<=0: start_run()
 		elif state=="break": begin_wave()
 		return
 	if state=="dead": return
@@ -199,11 +222,23 @@ func update_input(delta):
 
 func advance(delta,move,fast,fire):
 	if paused: return
+	if music.playing:
+		var gain=TRACK_GAIN[track]
+		if state=="break": gain-=6.0
+		if state=="dead": gain=-65.0
+		music.volume_db=move_toward(music.volume_db,gain,delta*(42 if state=="dead" else 19))
+		if music.volume_db<=-64: music.stop()
 	accumulated+=delta
 	while accumulated>=DT:
 		accumulated-=DT
 		t+=DT
-		if state=="ready": continue
+		if state=="ready":
+			timer-=DT
+			if timer<=0:
+				begin_wave()
+				timer=0.55
+			continue
+		if state=="fight": timer=maxf(0,timer-DT)
 		if state=="dead":
 			timer=maxf(0,timer-DT)
 			continue
@@ -340,7 +375,7 @@ func shoot():
 			cooldown=0.42
 		return
 	cooldown=DELAY[gun]
-	fx(FIRE[gun],[-8,-12,-9,-17][gun],rng.randf_range(0.96,1.04))
+	fx(FIRE[gun],[-8,-12,-15,-17][gun],rng.randf_range(0.96,1.04))
 	if gun==BAR:
 		swing=DELAY[BAR]
 		swing_axis=look
